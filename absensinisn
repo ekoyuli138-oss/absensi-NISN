@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Absensi via NISN</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 500px;
+      margin: 40px auto;
+      padding: 20px;
+      text-align: center;
+    }
+    input {
+      width: 80%;
+      padding: 12px;
+      font-size: 18px;
+      margin: 10px 0;
+    }
+    button {
+      padding: 12px 24px;
+      font-size: 18px;
+      background: #4CAF50;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    button:hover { background: #45a049; }
+    #pesan { margin-top: 20px; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <h2>.Absensi Siswa via NISN</h2>
+  <input type="text" id="nisnInput" placeholder="Masukkan NISN" autocomplete="off" />
+  <br />
+  <button onclick="kirimAbsensi()">✅ Catat Kehadiran</button>
+  <div id="pesan"></div>
+
+  <script>
+    // GANTI DENGAN URL WEB APP-MU!
+    const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbw3uw5jgJevAIaSkCmQtfH0RZE7MR0Co-U-rLXd-gQ_3HkQy7iwAvIqGx0GFGULVHPT/exec";
+
+    async function kirimAbsensi() {
+      const nisn = document.getElementById("nisnInput").value.trim();
+      const pesan = document.getElementById("pesan");
+
+      if (!nisn) {
+        pesan.textContent = "⚠️ Harap masukkan NISN.";
+        pesan.style.color = "orange";
+        return;
+      }
+
+      // Untuk uji coba, kita isi nama dengan "Siswa (NISN)" dulu
+      // Nanti bisa dikembangkan: cek NISN ke daftar siswa
+      const data = {
+        nisn: nisn,
+        nama: "Siswa dengan NISN " + nisn
+      };
+
+      pesan.textContent = "Mengirim...";
+      pesan.style.color = "blue";
+
+      try {
+        const response = await fetch(WEB_APP_URL, {
+          method: "POST",
+          body: JSON.stringify(data),
+          headers: { "Content-Type": "application/json" }
+        });
+
+        const hasil = await response.text();
+        if (response.ok) {
+          pesan.textContent = "✅ Berhasil! " + hasil;
+          pesan.style.color = "green";
+          document.getElementById("nisnInput").value = ""; // kosongkan input
+        } else {
+          pesan.textContent = "❌ Gagal: " + hasil;
+          pesan.style.color = "red";
+        }
+      } catch (error) {
+        pesan.textContent = "❌ Error koneksi: " + error.message;
+        pesan.style.color = "red";
+      }
+    }
+
+    // Tekan Enter = kirim
+    document.getElementById("nisnInput").addEventListener("keypress", function(e) {
+      if (e.key === "Enter") kirimAbsensi();
+    });
+  </script>
+</body>
+</html>
